@@ -6,7 +6,7 @@ import WebSocket, { WebSocketServer } from 'ws';
 const PORT = Number(process.env.PORT) || 3000;
 const GEMINI_API_KEY = String(process.env.GEMINI_API_KEY || '').trim();
 const STREAM_SECRET = String(process.env.STREAM_SECRET || '').trim();
-const GEMINI_LIVE_MODEL = String(process.env.GEMINI_LIVE_MODEL || 'gemini-2.5-flash-native-audio-preview-12-2025').trim();
+const GEMINI_LIVE_MODEL = String(process.env.GEMINI_LIVE_MODEL || 'gemini-3.8-live-extended-thinking').trim();
 const GEMINI_VOICE = String(process.env.GEMINI_VOICE || 'Sadaltager').trim();
 const SYSTEM_INSTRUCTION = String(process.env.SYSTEM_INSTRUCTION || 'אתה עוזר קולי בעברית לשיחות טלפון. דבר בעברית טבעית, ובצורה מכובדת, אם נדרש להאריך בתשובה אל תימנע מלעשות זאת.').trim();
 const BARGE_IN_RMS = Number(process.env.BARGE_IN_RMS) || 800;
@@ -199,7 +199,7 @@ wss.on('connection', ws => {
     const pcm16k = pcm8kTo16k(audio);
     gemini.send(JSON.stringify({
       realtimeInput: {
-        mediaChunks: [{ mimeType: 'audio/pcm;rate=16000', data: pcm16k.toString('base64') }]
+        audio: { mimeType: 'audio/pcm;rate=16000', data: pcm16k.toString('base64') }
       }
     }));
   };
@@ -211,7 +211,7 @@ wss.on('connection', ws => {
       return;
     }
 
-    const endpoint = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+    const endpoint = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
     gemini = new WebSocket(endpoint);
 
     gemini.on('open', () => {
